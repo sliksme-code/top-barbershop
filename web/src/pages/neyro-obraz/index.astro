@@ -173,7 +173,7 @@ const ld = [breadcrumbLd(crumbs), faqLd(faq), {
     fd.append('len', $('p-len').value); fd.append('hair', $('p-hair').value); fd.append('style', $('p-style').value);
     fd.append('website_url', $('hp').value);
     try {
-      const r = await fetch('/api/neuro/analyze', { method: 'POST', body: fd });
+      const r = await fetch('/api/neuro/analyze/', { method: 'POST', body: fd });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || 'Ошибка сервиса');
       render(j);
@@ -209,7 +209,7 @@ const ld = [breadcrumbLd(crumbs), faqLd(faq), {
     fd.append('photo', photo, 'selfie.jpg');
     fd.append('slug', btn.dataset.slug);
     try {
-      const r = await fetch('/api/neuro/tryon', { method: 'POST', body: fd });
+      const r = await fetch('/api/neuro/tryon/', { method: 'POST', body: fd });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || 'Ошибка генерации');
       holder.innerHTML = `<img src="${j.image}" alt="Примерка стрижки ${btn.dataset.name}" />`;
