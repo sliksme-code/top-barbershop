@@ -1,0 +1,62 @@
+# TOP BARBERSHOP
+
+> Каталог барбершопов России и СНГ: 1436 мужских парикмахерских в 122 городах — адреса, цены, отзывы, рейтинги и онлайн-запись. Проект работает с 2016 года.
+
+TOP BARBERSHOP — независимый каталог, посвящённый только мужским парикмахерским (барбершопам). По каждому барбершопу публикуются: адрес, цены на услуги (мужская стрижка, бритьё, уход за бородой), фотографии, рейтинг и отзывы, мастера и ссылка на онлайн-запись. Дополнительно: журнал о мужских стрижках и уходе, ежегодная аналитика рынка барбершопов, каталог мужской косметики, школы барберов и вакансии.
+
+## Каталог барбершопов
+
+- [Все барбершопы](https://top-barbershop.com/listings/): полный список с фильтрами
+- [Барбершопы по городам](https://top-barbershop.com/goroda/): все 122 города каталога
+- [Барбершопы в Москве](https://top-barbershop.com/location/russia/msk/): 519 адресов, районы и метро
+- [Барбершопы в Санкт-Петербурге](https://top-barbershop.com/location/russia/spb/): 188 адресов
+- [Барбершопы в Киеве](https://top-barbershop.com/location/ukraina/kiev/): 62 адреса
+- [Барбершопы в Краснодаре](https://top-barbershop.com/location/russia/krasnodar/): 43 адреса
+- [Барбершопы в Казани](https://top-barbershop.com/location/russia/kzn/): 38 адресов
+- [Барбершопы в Екатеринбурге](https://top-barbershop.com/location/russia/ekb/): 25 адресов
+
+## Сети барбершопов
+
+- [Крупнейшие сети барбершопов](https://top-barbershop.com/samye-krupnye-seti-barbershopov/): рейтинг сетей по числу филиалов
+- [TOPGUN](https://top-barbershop.com/all/topgun/): все адреса сети
+- [OldBoy](https://top-barbershop.com/all/oldboy/): все адреса сети
+- [Borodach](https://top-barbershop.com/all/borodach/): все адреса сети
+- [Chop-Chop](https://top-barbershop.com/all/chop-chop/): все адреса сети
+- [Firma](https://top-barbershop.com/all/firma/): все адреса сети
+
+## Аналитика рынка
+
+- [Рынок барбершопов России: итоги 2025](https://top-barbershop.com/rynok-barbershopov-rossii-itogi-2025/): годовой отчёт в цифрах
+- [Крупнейшие сети барбершопов России 2026](https://top-barbershop.com/krupnejshie-seti-barbershopov-rossii-2026/): TOPGUN, OldBoy, Borodach
+- [Сколько стоит мужская стрижка в 2026](https://top-barbershop.com/skolko-stoit-muzhskaya-strizhka-2026/): цены и динамика
+- [Онлайн-запись в барбершоп 2026](https://top-barbershop.com/onlajn-zapis-v-barbershop-2026/): как и когда записываются клиенты
+- [Зарплата барбера в 2026](https://top-barbershop.com/zarplata-barbera-2026/): сколько зарабатывают мастера
+- [Сколько стоит открыть барбершоп в 2026](https://top-barbershop.com/skolko-stoit-otkryt-barbershop-2026/): вложения и окупаемость
+- [Барбершопы в I квартале 2026](https://top-barbershop.com/barbershopy-pervyj-kvartal-2026/): спрос и средний чек
+
+## Стрижки, уход, косметика
+
+- [Мужские стрижки: каталог с фото](https://top-barbershop.com/muzhskie-strizhki/): виды и подбор по форме лица
+- [Модные мужские стрижки 2026](https://top-barbershop.com/modnye-muzhskie-strizhki-2026/): флоу, шторки, баз-кат, фейды
+- [Мужская косметика](https://top-barbershop.com/kosmetika/): каталог средств для бритья и ухода
+- [Журнал](https://top-barbershop.com/zhurnal/): все статьи — 145 материалов о барберинге
+
+## Для владельцев барбершопов
+
+- [Тарифы для владельцев](https://top-barbershop.com/tarify/): продвижение карточки барбершопа
+- [Добавить барбершоп](https://top-barbershop.com/add/): бесплатное размещение в каталоге
+- [Школы барберов](https://top-barbershop.com/school/): где учиться барберингу
+- [Вакансии](https://top-barbershop.com/vacancy/): работа для барберов
+
+## Машиночитаемые данные
+
+- [llms-full.txt](https://top-barbershop.com/llms-full.txt): полная текстовая выгрузка — статистика, города, сети, статьи
+- [sitemap.xml](https://top-barbershop.com/sitemap.xml): все страницы сайта
+- [feed/contractors.yml](https://top-barbershop.com/feed/contractors.yml): YML-фид исполнителей (услуги и цены по барбершопам)
+- [feed.xml](https://top-barbershop.com/feed.xml): RSS журнала
+
+## Optional
+
+- [Контакты](https://top-barbershop.com/contact/): связь с редакцией
+- [Логотипы](https://top-barbershop.com/logo/): фирменные материалы
+- [Оферта](https://top-barbershop.com/oferta/): условия платных услуг
