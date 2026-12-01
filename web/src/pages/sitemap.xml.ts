@@ -23,7 +23,7 @@ export const GET: APIRoute = async () => {
     sql`select distinct l.path from barbershops b join locations l on l.id=b.location_id where b.status='published' and not coalesce(b.closed,false) and b.amenities ? 'cosmet' and l.path like 'russia/%'`,
     sql`select distinct l.path as lp, d.slug from districts d join barbershops b on b.district_id = d.id and b.status='published' join locations l on l.id = d.location_id where d.slug is not null`.catch(() => []),
   ]);
-  const u: [string, any?][] = [['/'], ['/listings/'], ['/goroda/'], ['/samye-krupnye-seti-barbershopov/'], ['/zhurnal/'], ['/school/'], ['/vacancy/'], ['/add/'], ['/tarify/'], ['/oferta/']];
+  const u: [string, any?][] = [['/'], ['/listings/'], ['/goroda/'], ['/samye-krupnye-seti-barbershopov/'], ['/zhurnal/'], ['/school/'], ['/vacancy/'], ['/add/'], ['/tarify/'], ['/neyro-obraz/'], ['/oferta/']];
   scities.forEach((x) => u.push([`/school/school-city/${x.slug}/`]));
   vcities.forEach((x) => u.push([`/vacancy/vacancy-city/${x.slug}/`]));
   shops.forEach((x) => u.push([`/place/${x.slug}/`, x.updated_at]));
