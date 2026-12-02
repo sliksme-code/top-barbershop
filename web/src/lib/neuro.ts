@@ -5,7 +5,7 @@ const KEY = process.env.OPENAI_API_KEY;
 // Прокси-релей для регионов, где api.openai.com недоступен (например https://relay.example.com — без /v1)
 const BASE = (process.env.OPENAI_BASE_URL || 'https://api.openai.com').replace(/\/+$/, '');
 const VISION_MODEL = process.env.OPENAI_VISION_MODEL || 'gpt-4.1-mini';
-const IMAGE_MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1';
+const IMAGE_MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2';
 
 export const neuroOn = () => Boolean(KEY);
 
@@ -90,7 +90,7 @@ export function matchHaircuts(scan: FaceScan, p: NeuroParams, n = 4): CutPick[] 
   return scored.slice(0, n).map(({ slug, c }) => ({
     slug,
     name: c.name,
-    why: `Подходит ${FACES[scan.face].gen} лицу. ${c.summary}`,
+    why: `Рекомендуется для ${FACES[scan.face].gen} лица. ${c.summary}`,
     url: `/pricheski/${slug}/`,
   }));
 }
