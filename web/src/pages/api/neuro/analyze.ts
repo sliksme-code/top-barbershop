@@ -9,7 +9,7 @@ const OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const POST: APIRoute = async ({ request }) => {
   if (!neuroOn()) return Response.json({ error: 'Сервис временно недоступен' }, { status: 503 });
   if (!sameOrigin(request)) return Response.json({ error: 'Forbidden' }, { status: 403 });
-  if (rateLimited(`neuro:${ipOf(request)}`, 8, 3600)) return Response.json({ error: 'Слишком много попыток. Попробуйте через час.' }, { status: 429 });
+  if (rateLimited(`neuro:${ipOf(request)}`, 6, 86400)) return Response.json({ error: 'Бесплатный лимит исчерпан: 6 фото в сутки. Попробуйте завтра.' }, { status: 429 });
 
   let form: FormData;
   try { form = await request.formData(); } catch { return Response.json({ error: 'Некорректный запрос' }, { status: 400 }); }
