@@ -14,7 +14,7 @@ export const GET: APIRoute = async () => {
     sql`select slug, updated_at d from pages where status='published' and not coalesce(noindex,false) and coalesce(template,'') not like 'page-dashboard%' and slug not in ('home','login','register','logout','remove','mc4wp-form-preview','sp','setup','fuck-coronavirus-stay-home','clipperkillah-28-oktyabrya-spb','event-directory','terms-of-use','payment','barbaro','faq','owners','dobavit-vakansiyu','my-watchdogs','invoices','transactions','report-spam-abuse-or-inappropriate-content','add','edit','my','my-favorites','change-password','logout','login','register') and slug !~ '^poin'`,
     sql`select slug from school_cities c where exists (select 1 from schools s where s.city_id = c.id and s.status='published')`,
     sql`select slug from vacancy_cities c where exists (select 1 from vacancies v where v.city_id = c.id and v.status='published')`,
-    sql`select slug from categories where slug <> 'bez-rubriki'`,
+    sql`select slug from categories where slug not in ('bez-rubriki', 'muzhskie-strizhki')`,
     sql`select slug from schools where status='published'`,
     sql`select slug from vacancies where status='published'`,
   ]);
