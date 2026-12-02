@@ -20,6 +20,13 @@ const ogAbs = /^https?:/.test(ogImage) ? ogImage : new URL(ogImage, Astro.site).
 // На тестовом домене — noindex всегда
 const robots = !isProduction || noindex ? 'noindex, nofollow' : 'index, follow';
 const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+// GSC: у каждого ListItem в BreadcrumbList обязателен item — у последней крошки href нет, подставляем canonical
+for (const o of ld) {
+  const els = (o as { itemListElement?: { item?: string }[] }).itemListElement;
+  if ((o as { '@type'?: string })['@type'] === 'BreadcrumbList' && Array.isArray(els)) {
+    for (const el of els) if (!el.item) el.item = canonical;
+  }
+}
 const metrikaId = site.metrikaId;
 ---
 <!doctype html>
