@@ -65,6 +65,17 @@ const ld = [breadcrumbLd(crumbs), faqLd(faq), {
           <p>Форма лица: <b id="r-face"></b> · <span id="r-note"></span></p>
         </div>
         <div class="cuts" id="cuts"></div>
+        <p style="margin:18px 0 0"><a class="btn brass" href="/listings/">Найти барбершоп рядом</a></p>
+      </div>
+
+      <div id="lead" hidden>
+        <p><b>Бесплатный лимит исчерпан — 6 фото в сутки.</b><br />Оставьте номер телефона: отправим ссылку на мобильное приложение, где подбор и примерка без ограничений.</p>
+        <form id="lead-f">
+          <input type="tel" id="lead-phone" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" />
+          <input type="text" id="lead-hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-5000px" aria-hidden="true" />
+          <button class="btn brass" id="lead-btn" type="submit">Скачать приложение</button>
+        </form>
+        <p id="lead-msg" class="priv"></p>
       </div>
       <p id="err" class="err" hidden></p>
     </section>
@@ -123,6 +134,11 @@ const ld = [breadcrumbLd(crumbs), faqLd(faq), {
   button.try{padding:8px 12px;border:1px solid var(--brass,#b8893d);background:none;border-radius:10px;cursor:pointer;font-size:14px}
   button.try:hover{background:var(--paper,#f6f2ec)}
   button.try[disabled]{opacity:.5;cursor:wait}
+  #lead{margin-top:16px;padding:16px;border:1px solid var(--brass,#b8893d);border-radius:12px;background:var(--paper,#f6f2ec)}
+  #lead p{margin:0 0 10px}
+  #lead-f{display:flex;gap:10px;flex-wrap:wrap}
+  #lead-f input[type=tel]{flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--line,#e6ded2);border-radius:10px;font-size:15px;background:#fff}
+  #lead-msg{margin-top:8px !important}
 </style>
 
 <script is:inline>
@@ -175,6 +191,11 @@ const ld = [breadcrumbLd(crumbs), faqLd(faq), {
     try {
       const r = await fetch('/api/neuro/analyze/', { method: 'POST', body: fd });
       const j = await r.json();
+      if (r.status === 429) {
+        $('step-up').hidden = true; $('lead').hidden = false; $('lead-msg').textContent = '';
+        $('lead').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
       if (!r.ok) throw new Error(j.error || 'Ошибка сервиса');
       render(j);
     } catch (e) {
@@ -219,4 +240,23 @@ const ld = [breadcrumbLd(crumbs), faqLd(faq), {
       btn.disabled = false; btn.textContent = 'Примерить';
     }
   }
+
+  $('lead-f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('lead-btn'), msg = $('lead-msg');
+    btn.disabled = true; msg.textContent = '';
+    const fd = new FormData();
+    fd.append('phone', $('lead-phone').value);
+    fd.append('website_url', $('lead-hp').value);
+    try {
+      const r = await fetch('/api/neuro/lead/', { method: 'POST', body: fd });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'Ошибка отправки');
+      $('lead-f').hidden = true;
+      msg.textContent = 'Спасибо! Как только приложение будет готово, отправим ссылку на этот номер.';
+    } catch (e2) {
+      msg.textContent = e2.message;
+      btn.disabled = false;
+    }
+  });
 </script>
