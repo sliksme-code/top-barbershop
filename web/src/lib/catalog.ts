@@ -37,6 +37,26 @@ export async function mapPoints(where: any) {
 export const inLocation = (path: string) => sql`(l.path = ${path} or l.path like ${path + '/%'})`;
 export const TRUE = sql`true`;
 
+// Крупные группы услуг для фильтра листингов. Ключи — из b.services jsonb, titleRe — по названиям в yclients_services.
+export const SERVICE_FILTERS: { slug: string; name: string; keys?: string[]; titleRe?: string }[] = [
+  { slug: 'strizhka', name: 'Стрижка', keys: ['strizh', 'strizh_mash'] },
+  { slug: 'detskaya', name: 'Детская стрижка', keys: ['detskaya_strizhka'] },
+  { slug: 'boroda', name: 'Борода и усы', keys: ['strizhka_boroda-usi', 'modelirovanie_borodi'] },
+  { slug: 'brityo', name: 'Бритьё', keys: ['britie_golovi_britvoj', 'britie_opasnoj_britvoj', 'korolevskoe_britie'] },
+  { slug: 'kamuflyazh', name: 'Камуфляж седины', keys: ['komuflyazh'] },
+  { slug: 'ukladka', name: 'Укладка', keys: ['stiling'] },
+  { slug: 'ukhod', name: 'Уход и маски', titleRe: 'уход|маска|скраб|пилинг|патчи|чистк|массаж' },
+  { slug: 'manikur', name: 'Маникюр и педикюр', keys: ['manikur', 'pedikur'] },
+];
+
+/** Фрагмент условия для выбранной группы услуг (null — группа не найдена). */
+export function serviceFilter(slug: string | null) {
+  const f = SERVICE_FILTERS.find((x) => x.slug === slug);
+  if (!f) return null;
+  if (f.keys) return sql`b.services ?| ${f.keys}::text[]`;
+  return sql`exists (select 1 from yclients_services ys where ys.barbershop_id = b.id and lower(ys.title) ~ ${f.titleRe!})`;
+}
+
 /** Разбор хвоста /page/N/ у пути. */
 export function splitPage(rest: string | undefined) {
   const parts = (rest || '').split('/').filter(Boolean);

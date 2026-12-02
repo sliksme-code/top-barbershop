@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ShopCard from '../components/ShopCard.astro';
 import PostCard from '../components/PostCard.astro';
+import NeuroPromo from '../components/NeuroPromo.astro';
 import { sql } from '../lib/db';
 import { listShops, locationCounts, TRUE } from '../lib/catalog';
 import { img } from '../lib/img';
@@ -81,6 +82,7 @@ const jsonLd = [
         <div class="grid">{posts.map((p) => <PostCard p={p} />)}</div>
       </section>
     )}
+    <NeuroPromo />
   </div>
 </Base>
 <style>

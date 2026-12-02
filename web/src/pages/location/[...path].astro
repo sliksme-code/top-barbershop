@@ -1,7 +1,7 @@
 ---
 import Listing from '../../components/Listing.astro';
 import { sql } from '../../lib/db';
-import { listShops, mapPoints, inLocation, splitPage, locationCounts } from '../../lib/catalog';
+import { listShops, mapPoints, inLocation, splitPage, locationCounts, serviceFilter } from '../../lib/catalog';
 import { inCity } from '../../lib/cases';
 import { cleanHtml, strip, clip, shops } from '../../lib/text';
 import { cityStats } from '../../lib/citystats';
@@ -11,9 +11,13 @@ const { parts, page } = splitPage(Astro.params.path);
 const path = parts.join('/');
 const [loc] = await sql`select * from locations where path = ${path}`;
 if (!loc) return Astro.rewrite('/404/');
-const data = await listShops(inLocation(path), page, undefined, true);
+// Фильтр по группе услуг (?service=slug): влияет на выдачу, карту и пагинацию; страница фильтра — noindex
+const svc = Astro.url.searchParams.get('service') || '';
+const svcCond = serviceFilter(svc || null);
+const whereAll = svcCond ? sql`${inLocation(path)} and ${svcCond}` : inLocation(path);
+const data = await listShops(whereAll, page, undefined, true);
 if (page > data.pages) return Astro.rewrite('/404/');
-const points = page === 1 ? await mapPoints(inLocation(path)) : [];
+const points = page === 1 ? await mapPoints(whereAll) : [];
 const all = await locationCounts();
 // дерево: прямые дети с подсчётом по поддереву
 const total = (p: string) => all.filter((x) => x.path === p || x.path.startsWith(p + '/')).reduce((a, x) => a + x.n, 0);
@@ -34,7 +38,7 @@ const crumbs: [string, string?][] = [['Главная', '/'], ['Города', '
 if (parent) crumbs.push([parent.name, `/location/${parent.path}/`]);
 crumbs.push([loc.name]);
 ---
-<Listing {h1} {title} {description} {crumbs} base={`/location/${path}/`} {page} {data} {points} intro={cleanHtml(loc.description)} eyebrow={parent?.name} ldExtra={facts && facts.faq.length >= 3 ? faqLd(facts.faq) : null}>
+<Listing {h1} {title} {description} {crumbs} base={`/location/${path}/`} {page} {data} {points} intro={cleanHtml(loc.description)} eyebrow={parent?.name} ldExtra={facts && facts.faq.length >= 3 ? faqLd(facts.faq) : null} svc={svc} query={svcCond ? `?service=${svc}` : ''} noindex={Boolean(svcCond)}>
   {(children.length > 0 || metros.length > 0) && (
     <div slot="chips" class="chips" style="margin-top:14px">
       {children.map((c) => <a class="chip" href={`/location/${c.path}/`}>{c.name} <span class="muted">{c.t}</span></a>)}
