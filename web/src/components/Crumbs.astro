@@ -1,11 +1,13 @@
 ---
 const { items } = Astro.props as { items: [string, string?][] };
+const here = new URL(Astro.url.pathname, Astro.site).href;
 ---
 <nav class="crumbs" aria-label="Навигация" itemscope itemtype="https://schema.org/BreadcrumbList">
   {items.map(([label, href], i) => (
     <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
       {i > 0 && <span aria-hidden="true">/</span>}
       {href ? <a href={href} itemprop="item"><span itemprop="name">{label}</span></a> : <span itemprop="name">{label}</span>}
+      {!href && <link itemprop="item" href={here} />}
       <meta itemprop="position" content={String(i + 1)} />
     </span>
   ))}
