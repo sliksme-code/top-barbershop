@@ -2,6 +2,8 @@
 import { HAIRCUTS, FACES, FACE_ORDER, type Face, type Len } from './haircuts';
 
 const KEY = process.env.OPENAI_API_KEY;
+// Прокси-релей для регионов, где api.openai.com недоступен (например https://relay.example.com — без /v1)
+const BASE = (process.env.OPENAI_BASE_URL || 'https://api.openai.com').replace(/\/+$/, '');
 const VISION_MODEL = process.env.OPENAI_VISION_MODEL || 'gpt-4.1-mini';
 const IMAGE_MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1';
 
@@ -21,7 +23,7 @@ export async function analyzeFace(dataUrl: string): Promise<FaceScan> {
   const prompt = `Ты — опытный барбер-стилист. По селфи мужчины определи форму лица и волосы. Верни строго JSON без пояснений:
 {"face": "<одна из: ${FACE_ORDER.join(', ')}>", "hair_type": "<straight|wavy|curly>", "hair_length": "<short|medium|long>", "note": "<1-2 предложения по-русски: что видишь и общий совет>"}
 Формы лица для ориентира: ${FACE_DESC}. Оценивай по контуру лба, скул и челюсти, а не по волосам.`;
-  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+  const r = await fetch(`${BASE}/v1/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${KEY}` },
     body: JSON.stringify({
@@ -103,7 +105,7 @@ export async function tryOnImage(imageBytes: Buffer, mime: string, cutName: stri
   );
   fd.append('size', '1024x1024');
   fd.append('quality', 'low');
-  const r = await fetch('https://api.openai.com/v1/images/edits', {
+  const r = await fetch(`${BASE}/v1/images/edits`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${KEY}` },
     body: fd,
