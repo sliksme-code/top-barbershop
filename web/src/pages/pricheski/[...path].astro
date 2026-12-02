@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Crumbs from '../../components/Crumbs.astro';
+import NeuroPromo from '../../components/NeuroPromo.astro';
 import { breadcrumbLd, abs } from '../../lib/seo';
 import { TYPES, typeUrl } from '../../lib/cosmetics';
 import { HAIRCUTS, HAIRCUT_ORDER, FACES, FACE_ORDER, LEN_LABEL, HUB_PHOTO, photoUrl, haircutUrl, faceUrl, type Face, type Haircut } from '../../lib/haircuts';
@@ -176,6 +177,7 @@ const byLen = (l: string) => list(HAIRCUT_ORDER.filter((k) => HAIRCUTS[k].len ==
         <p><a href="/pricheski/">Все стрижки →</a></p>
       </>
     )}
+    <NeuroPromo />
   </div>
 </Base>
 <style>

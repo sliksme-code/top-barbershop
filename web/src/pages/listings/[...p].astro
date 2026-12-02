@@ -1,12 +1,17 @@
 ---
 import Listing from '../../components/Listing.astro';
-import { listShops, splitPage, TRUE } from '../../lib/catalog';
+import { sql } from '../../lib/db';
+import { listShops, splitPage, TRUE, serviceFilter } from '../../lib/catalog';
 import { shops } from '../../lib/text';
 const { parts, page } = splitPage(Astro.params.p);
 if (parts.length) return Astro.rewrite('/404/');
-const data = await listShops(TRUE, page);
+// Фильтр по группе услуг (?service=slug); страница фильтра — noindex
+const svc = Astro.url.searchParams.get('service') || '';
+const svcCond = serviceFilter(svc || null);
+const where = svcCond ? sql`${TRUE} and ${svcCond}` : TRUE;
+const data = await listShops(where, page);
 if (page > data.pages) return Astro.rewrite('/404/');
 ---
 <Listing h1="Все барбершопы" title="Все барбершопы России и СНГ — каталог мужских парикмахерских"
   description={`Каталог: ${shops(data.total)} в России, Украине, Беларуси и Казахстане. Адреса, цены на стрижку, фото, отзывы и онлайн-запись.`}
-  crumbs={[['Главная', '/'], ['Все барбершопы']]} base="/listings/" {page} {data} />
+  crumbs={[['Главная', '/'], ['Все барбершопы']]} base="/listings/" {page} {data} svc={svc} query={svcCond ? `?service=${svc}` : ''} noindex={Boolean(svcCond)} />
