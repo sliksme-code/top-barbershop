@@ -1,22 +1,33 @@
 ---
 import Listing from '../../components/Listing.astro';
 import { sql } from '../../lib/db';
-import { listShops, mapPoints, inLocation, splitPage, locationCounts, serviceFilter } from '../../lib/catalog';
+import { listShops, mapPoints, inLocation, splitPage, locationCounts, serviceFilter, SERVICE_FILTERS } from '../../lib/catalog';
 import { inCity } from '../../lib/cases';
 import { cleanHtml, strip, clip, shops } from '../../lib/text';
 import { cityStats } from '../../lib/citystats';
 import { faqLd } from '../../lib/seo';
 
-const { parts, page } = splitPage(Astro.params.path);
+const { parts: rawParts, page } = splitPage(Astro.params.path);
+// SEO-страница услуги: /location/<город>/service_<slug>/ — суффикс в конце пути
+const last = rawParts[rawParts.length - 1];
+const svcMatch = last?.match(/^service_([a-z]+)$/);
+const parts = svcMatch ? rawParts.slice(0, -1) : rawParts;
+const svc = svcMatch ? svcMatch![1] : '';
 const path = parts.join('/');
 const [loc] = await sql`select * from locations where path = ${path}`;
 if (!loc) return Astro.rewrite('/404/');
-// Фильтр по группе услуг (?service=slug): влияет на выдачу, карту и пагинацию; страница фильтра — noindex
-const svc = Astro.url.searchParams.get('service') || '';
-const svcCond = serviceFilter(svc || null);
+// Старый формат ?service=slug → 301 на статичную SEO-страницу
+const qs = Astro.url.searchParams.get('service');
+if (!svc && qs) {
+  return Astro.redirect(serviceFilter(qs) ? `/location/${path}/service_${qs}/` : `/location/${path}/`, 301);
+}
+const svcCond = svc ? serviceFilter(svc) : null;
+if (svc && !svcCond) return Astro.rewrite('/404/');
+const svcF = svcCond ? SERVICE_FILTERS.find((x) => x.slug === svc)! : null;
 const whereAll = svcCond ? sql`${inLocation(path)} and ${svcCond}` : inLocation(path);
 const data = await listShops(whereAll, page, undefined, true);
 if (page > data.pages) return Astro.rewrite('/404/');
+if (svcF && data.total === 0) return Astro.rewrite('/404/'); // пустую SEO-страницу не отдаём
 const points = page === 1 ? await mapPoints(whereAll) : [];
 const all = await locationCounts();
 // дерево: прямые дети с подсчётом по поддереву
@@ -31,14 +42,21 @@ const districts = page === 1 && parent ? await sql<{ name: string; slug: string 
   join locations l on l.id = b.location_id
   where ${inLocation(path)} group by d.id order by n desc, d.name limit 30`.catch(() => []) : []; // до применения 009_districts.sql таблицы нет
 const facts = page === 1 && data.total >= 5 ? await cityStats(path, where) : null;
-const h1 = `Барбершопы ${where}`;
-const title = `Барбершопы ${where}: адреса, цены, отзывы — ${shops(data.total)}`;
-const description = clip(strip(loc.description) || `Все барбершопы ${where} — мужские стрижки, бритьё и уход за бородой. Адреса на карте, цены, фото, рейтинги и онлайн-запись.`, 200);
+const h1 = svcF ? `${svcF.name} ${where}: барбершопы` : `Барбершопы ${where}`;
+const title = svcF ? `${svcF.name} ${where} — барбершопы, цены, записаться онлайн` : `Барбершопы ${where}: адреса, цены, отзывы — ${shops(data.total)}`;
+const description = svcF
+  ? clip(`${svcF.name} ${where}: ${shops(data.total)} с адресами и ценами на карте, фото работ, отзывы и онлайн-запись к мастеру.`, 200)
+  : clip(strip(loc.description) || `Все барбершопы ${where} — мужские стрижки, бритьё и уход за бородой. Адреса на карте, цены, фото, рейтинги и онлайн-запись.`, 200);
 const crumbs: [string, string?][] = [['Главная', '/'], ['Города', '/goroda/']];
 if (parent) crumbs.push([parent.name, `/location/${parent.path}/`]);
-crumbs.push([loc.name]);
+crumbs.push(svcF ? [loc.name, `/location/${path}/`] : [loc.name]);
+if (svcF) crumbs.push([svcF.name]);
+const base = svcF ? `/location/${path}/service_${svcF.slug}/` : `/location/${path}/`;
+const introHtml = svcF
+  ? `<p>${svcF.name} ${where} — выберите барбершоп из списка: адреса, цены, рейтинг по отзывам и онлайн-запись. Все салоны отмечены на карте, удобно искать рядом с метро и районом.</p>`
+  : cleanHtml(loc.description);
 ---
-<Listing {h1} {title} {description} {crumbs} base={`/location/${path}/`} {page} {data} {points} intro={cleanHtml(loc.description)} eyebrow={parent?.name} ldExtra={facts && facts.faq.length >= 3 ? faqLd(facts.faq) : null} svc={svc} query={svcCond ? `?service=${svc}` : ''} noindex={Boolean(svcCond)}>
+<Listing {h1} {title} {description} {crumbs} {base} {page} {data} {points} intro={introHtml} eyebrow={parent?.name} ldExtra={facts && facts.faq.length >= 3 ? faqLd(facts.faq) : null} svc={svc} svcStaticBase={`/location/${path}/`}>
   {(children.length > 0 || metros.length > 0) && (
     <div slot="chips" class="chips" style="margin-top:14px">
       {children.map((c) => <a class="chip" href={`/location/${c.path}/`}>{c.name} <span class="muted">{c.t}</span></a>)}

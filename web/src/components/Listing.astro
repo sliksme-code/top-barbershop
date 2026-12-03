@@ -14,8 +14,11 @@ interface Props {
   data: { items: Card[]; total: number; pages: number }; points?: any[]; intro?: string | null; noindex?: boolean; query?: string; eyebrow?: string;
   ldExtra?: Record<string, unknown> | null;
   svc?: string; // активная группа услуг; если prop передан — показываем фильтр
+  svcStaticBase?: string; // базовый путь для статичных SEO-страниц услуг (…/service_<slug>/)
 }
-const { h1, title, description, crumbs, base, page, data, points = [], intro, noindex = false, query = '', eyebrow, ldExtra, svc } = Astro.props;
+const { h1, title, description, crumbs, base, page, data, points = [], intro, noindex = false, query = '', eyebrow, ldExtra, svc, svcStaticBase } = Astro.props;
+const svcAllHref = svcStaticBase ?? base;
+const svcHref = (slug: string) => (svcStaticBase ? `${svcStaticBase}service_${slug}/` : `${base}?service=${slug}`);
 const t = page > 1 ? `${title} — страница ${page}` : title;
 // Пагинация: canonical на первую страницу (рекомендация Яндекса), номер страницы — в title
 const canonical = new URL(base, Astro.site).href;
@@ -31,8 +34,8 @@ const jsonLd = ldExtra ? [breadcrumbLd(crumbs), ldExtra] : breadcrumbLd(crumbs);
       <slot name="chips" />
       {svc !== undefined && (
         <div class="chips svc-chips" role="group" aria-label="Фильтр по услугам">
-          <a class:list={['chip', { on: !svc }]} href={base}>Все услуги</a>
-          {SERVICE_FILTERS.map((f) => <a class:list={['chip', { on: svc === f.slug }]} href={`${base}?service=${f.slug}`}>{f.name}</a>)}
+          <a class:list={['chip', { on: !svc }]} href={svcAllHref}>Все услуги</a>
+          {SERVICE_FILTERS.map((f) => <a class:list={['chip', { on: svc === f.slug }]} href={svcHref(f.slug)}>{f.name}</a>)}
         </div>
       )}
     </header>

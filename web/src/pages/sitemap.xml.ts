@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { sql } from '../lib/db';
 import { BRANCHES, TYPES, COMPARISONS, COLLECTIONS, typeUrl } from '../lib/cosmetics';
 import { HAIRCUT_ORDER, FACE_ORDER, haircutUrl, faceUrl } from '../lib/haircuts';
+import { SERVICE_FILTERS } from '../lib/catalog';
 const SITE = 'https://top-barbershop.com';
 export const GET: APIRoute = async () => {
   const [shops, locs, metros, chains, colls, posts, pages, scities, vcities, cats, schools, vacs] = await Promise.all([
@@ -47,6 +48,14 @@ export const GET: APIRoute = async () => {
   u.push(['/pricheski/'], ['/pricheski/forma-lica/']);
   HAIRCUT_ORDER.forEach((k) => u.push([haircutUrl(k)]));
   FACE_ORDER.forEach((k) => u.push([faceUrl(k)]));
+  // SEO-страницы услуг по городам (только где >= 3 барбершопов в группе)
+  for (const f of SERVICE_FILTERS) {
+    const cond = f.keys
+      ? sql`b.services ?| ${f.keys}::text[]`
+      : sql`exists (select 1 from yclients_services ys where ys.barbershop_id = b.id and lower(ys.title) ~ ${f.titleRe!})`;
+    const rows = await sql<{ path: string }[]>`select l.path from barbershops b join locations l on l.id = b.location_id where b.status = 'published' and ${cond} group by l.path having count(*) >= 3`.catch(() => [] as { path: string }[]);
+    rows.forEach((r) => u.push([`/location/${r.path}/service_${f.slug}/`]));
+  }
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u
     .map(([p, d]) => `<url><loc>${esc(SITE + encodeURI(p))}</loc>${d ? `<lastmod>${new Date(d).toISOString().slice(0, 10)}</lastmod>` : ''}</url>`)
