@@ -88,7 +88,8 @@ const booking = open ? withUtm(ensureUrl(s.booking_url) || ensureUrl(s.booking_u
 const socials = (open ? [['Instagram*', ensureUrl(s.instagram)], ['ВКонтакте', ensureUrl(s.vk)], ['YouTube', ensureUrl(s.youtube)]].filter(([, u]) => u) : []) as [string, string][];
 const sameAs = [open ? ensureUrl(s.website) : null, ...socials.map(([, u]) => u)].filter(Boolean) as string[];
 const ld: any = {
-  '@context': 'https://schema.org', '@type': 'BarberShop', name: s.title, url: abs(`/place/${s.slug}/`),
+  // Мульти-тип: BarberShop для точности, LocalBusiness — поддерживаемый Google родитель для фрагмента отзыва (GSC: "Invalid object type for field <parent_node>")
+  '@context': 'https://schema.org', '@type': ['BarberShop', 'LocalBusiness'], name: s.title, url: abs(`/place/${s.slug}/`),
   image: gallery.slice(0, 5).map((g) => abs(rel(g)!)), description: clip(descText, 300) || undefined, telephone: (open && s.phone) || undefined,
   address: s.address ? { '@type': 'PostalAddress', streetAddress: s.address, addressLocality: s.city || undefined, addressCountry: country?.name || undefined } : undefined,
   geo: s.lat && s.lng ? { '@type': 'GeoCoordinates', latitude: s.lat, longitude: s.lng } : undefined,
