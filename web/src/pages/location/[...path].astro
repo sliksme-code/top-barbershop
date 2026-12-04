@@ -36,8 +36,13 @@ const children = all.filter((x) => x.parent_id === loc.id).map((x) => ({ ...x, t
 const parent = loc.parent_id ? all.find((x) => x.id === loc.parent_id) : null;
 const metros = await sql`select m.slug, m.name, count(*)::int n from metro m join barbershop_metro bm on bm.metro_id = m.id join barbershops b on b.id = bm.barbershop_id and b.status='published' join locations l on l.id=b.location_id where ${inLocation(path)} group by m.id order by n desc, m.name limit 60`;
 const where = inCity(loc.name);
-// Поисковые алиасы городов: «спб» — частотный вариант запроса для Санкт-Петербурга
-const CITY_ALIAS: Record<string, string> = { 'russia/spb': 'СПб' };
+// Поисковые алиасы городов: частотные сокращения в запросах («барбершоп спб» и т.п.)
+const CITY_ALIAS: Record<string, string> = {
+  'russia/spb': 'СПб',
+  'russia/msk': 'Мск',
+  'russia/ekb': 'Екб',
+  'russia/nsk': 'Нск',
+};
 const alias = CITY_ALIAS[path] || null;
 const districts = page === 1 && parent ? await sql<{ name: string; slug: string | null; n: number }[]>`
   select d.name, d.slug, count(*)::int n from districts d
