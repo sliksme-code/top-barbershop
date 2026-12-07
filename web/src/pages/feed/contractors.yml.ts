@@ -63,7 +63,8 @@ export const GET: APIRoute = async () => {
       const rating = o.rating > 0 ? Math.round(o.rating * 10) / 10 : 0;
       const conversion = Math.round((rating * 2 + Math.min(o.rc, 100)) * 10) / 10; // произвольный вес: рейтинг + отзывы
       return `<offer id="b${o.id}">` +
-        `<name>${esc(`${o.title} — ${o.address || o.city}`)}</name>` +
+        // Яндекс: в <name> только имя исполнителя / название организации (без адреса и услуг)
+        `<name>${esc(o.title)}</name>` +
         `<url>${SITE}/place/${o.slug}/</url>` +
         `<price from="true">${o.price}</price>` +
         `<currencyId>RUR</currencyId>` +
