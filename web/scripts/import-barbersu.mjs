@@ -89,6 +89,7 @@ try {
   const seed = await fetchText('https://barber.su/place/barbershop-saymon');
   if (!seed) throw new Error('Не удалось получить seed-страницу');
   let subs = [...new Set([...seed.matchAll(/https:\/\/([a-z-]+)\.barber\.su/g)].map((m) => m[1]))];
+  subs.unshift(''); // основной домен — Москва и Подмосковье
   if (ONLY_CITY) subs = subs.filter((s) => s === ONLY_CITY);
   console.log(`Поддоменов к обработке: ${subs.length}`);
 
@@ -103,7 +104,8 @@ try {
   let totalNew = 0, totalDup = 0, totalSkip = 0;
   const noCity = new Map(); // города адресов, которых нет в нашем каталоге
   for (const sub of subs) {
-    const sm = await fetchText(`https://${sub}.barber.su/sitemap-org.xml`);
+    const host = sub ? `${sub}.barber.su` : 'barber.su';
+    const sm = await fetchText(`https://${host}/sitemap-org.xml`);
     if (!sm) { console.log(`${sub}: sitemap недоступен`); continue; }
     const urls = [...sm.matchAll(/<loc>(https:\/\/[^<]+)<\/loc>/g)].map((m) => m[1])
       .filter((u) => /\/place\/(barber|muzhskaya)/i.test(u))
