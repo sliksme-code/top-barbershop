@@ -139,7 +139,7 @@ const og = gallery[0] ? abs(img(gallery[0], 1200, 630)) : undefined;
       <div class="pl-gal" aria-label="Фотографии">
         {gallery.map((g, i) => (
           <a href={rel(g)} target="_blank" class={i === 0 ? 'big' : ''}>
-            <img src={img(g, i === 0 ? 1000 : 500, i === 0 ? 667 : 333)} alt={`${s.title} — фото ${i + 1}`} width={i === 0 ? 1000 : 500} height={i === 0 ? 667 : 333} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" onerror="this.closest('a').remove()" />
+            <img src={img(g, i === 0 ? 1000 : 500, i === 0 ? 667 : 333)} alt={`${s.title} — барбершоп, фото ${i + 1}`} width={i === 0 ? 1000 : 500} height={i === 0 ? 667 : 333} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" onerror="this.closest('a').remove()" />
           </a>
         ))}
       </div>

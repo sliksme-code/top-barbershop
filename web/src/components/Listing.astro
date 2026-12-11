@@ -20,11 +20,12 @@ const { h1, title, description, crumbs, base, page, data, points = [], intro, no
 const svcAllHref = svcStaticBase ?? base;
 const svcHref = (slug: string) => (svcStaticBase ? `${svcStaticBase}service_${slug}/` : `${base}?service=${slug}`);
 const t = page > 1 ? `${title} — страница ${page}` : title;
+const d = page > 1 ? `Страница ${page}. ${description}` : description;
 // Пагинация: canonical на первую страницу (рекомендация Яндекса), номер страницы — в title
 const canonical = new URL(base, Astro.site).href;
 const jsonLd = ldExtra ? [breadcrumbLd(crumbs), ldExtra] : breadcrumbLd(crumbs);
 ---
-<Base title={t} description={description} canonical={canonical} noindex={noindex} jsonLd={jsonLd}>
+<Base title={t} description={d} canonical={canonical} noindex={noindex} jsonLd={jsonLd}>
   <div class="wrap">
     <Crumbs items={crumbs} />
     <header class="lst-head">
