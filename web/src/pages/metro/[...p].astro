@@ -5,8 +5,13 @@ import { listShops, mapPoints, splitPage } from '../../lib/catalog';
 import { shops, clip } from '../../lib/text';
 const { parts, page } = splitPage(Astro.params.p);
 if (parts.length !== 1) return Astro.rewrite('/404/');
-const [m] = await sql`select * from metro where slug = ${parts[0]}`;
-if (!m) return Astro.rewrite('/404/');
+let [m] = await sql`select * from metro where slug = ${parts[0]}`;
+if (!m) {
+  // Старые slug без суффикса города (babushkinskaya → babushkinskaya-msk): 301 на актуальный адрес
+  const candidates = await sql`select slug from metro where slug like ${parts[0] + '-%'} order by slug`;
+  if (candidates.length === 1) return Astro.redirect(`/metro/${candidates[0].slug}/`, 301);
+  return Astro.rewrite('/404/');
+}
 const where = sql`b.id in (select barbershop_id from barbershop_metro where metro_id = ${m.id})`;
 const data = await listShops(where, page, undefined, true);
 if (page > data.pages && data.total) return Astro.rewrite('/404/');
