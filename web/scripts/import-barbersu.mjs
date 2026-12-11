@@ -80,7 +80,7 @@ function parseHours(list) {
 // город из адреса: «Московская область, Ногинск, …» → Ногинск; «Казань, …» → Казань
 function cityFromAddress(addr) {
   const parts = addr.split(',').map((s) => s.trim());
-  if (parts.length >= 2 && /область|край|республика|АО\b/i.test(parts[0])) return parts[1].replace(/^город\s+/i, '');
+  if (parts.length >= 2 && /область|край|республика|округ|АО\b/i.test(parts[0])) return parts[1].replace(/^город\s+/i, '');
   return parts[0].replace(/^город\s+/i, '');
 }
 
@@ -94,13 +94,14 @@ try {
 
   // наши локации: имя → id (только города с parent_id не null)
   const locs = await sql`select id, name, path from locations where parent_id is not null`;
-  const byName = new Map(locs.map((l) => [l.name.toLowerCase(), l]));
+  const byName = new Map(locs.map((l) => [l.name.toLowerCase().replace(/ё/g, 'е'), l]));
 
   // уже импортированное с barber.su
   const imported = await sql`select legacy_meta->>'source_url' u from barbershops where legacy_meta->>'source' = 'barber.su'`;
   const seen = new Set(imported.map((r) => r.u));
 
   let totalNew = 0, totalDup = 0, totalSkip = 0;
+  const noCity = new Map(); // города адресов, которых нет в нашем каталоге
   for (const sub of subs) {
     const sm = await fetchText(`https://${sub}.barber.su/sitemap-org.xml`);
     if (!sm) { console.log(`${sub}: sitemap недоступен`); continue; }
@@ -118,8 +119,8 @@ try {
       if (!p) { skip++; continue; }
 
       const cityName = cityFromAddress(p.address);
-      const loc = byName.get(cityName.toLowerCase());
-      if (!loc) { skip++; continue; } // города нет в нашем каталоге
+      const loc = byName.get(cityName.toLowerCase().replace(/ё/g, 'е'));
+      if (!loc) { skip++; noCity.set(cityName, (noCity.get(cityName) || 0) + 1); continue; } // города нет в нашем каталоге
 
       // дубликаты: телефон
       if (p.phone) {
@@ -175,6 +176,10 @@ try {
     totalNew += added; totalDup += dup; totalSkip += skip;
   }
   console.log(`\nИТОГО: +${totalNew} новых, ${totalDup} дублей, ${totalSkip} пропущено`);
+  if (noCity.size) {
+    console.log('Нет в каталоге городов:');
+    [...noCity.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30).forEach(([c, n]) => console.log(`  ${c}: ${n}`));
+  }
 } finally {
   await sql.end();
 }
