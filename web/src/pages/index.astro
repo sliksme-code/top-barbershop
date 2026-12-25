@@ -4,7 +4,7 @@ import ShopCard from '../components/ShopCard.astro';
 import PostCard from '../components/PostCard.astro';
 import NeuroPromo from '../components/NeuroPromo.astro';
 import { sql } from '../lib/db';
-import { listShops, locationCounts, TRUE } from '../lib/catalog';
+import { listShops, locationCounts, TRUE, SERVICE_FILTERS } from '../lib/catalog';
 import { img } from '../lib/img';
 import { site } from '../data/site';
 import { shops } from '../lib/text';
@@ -34,6 +34,9 @@ const jsonLd = [
         <input id="q" name="q" class="field" placeholder="Название, улица или станция метро" />
         <button class="btn brass" type="submit">Найти</button>
       </form>
+      <div class="chips hero-svc" aria-label="Услуги">
+        {SERVICE_FILTERS.map((f) => <a class="chip" href={`/listings/?service=${f.slug}`}>{f.name}</a>)}
+      </div>
       <div class="chips hero-cities">
         {cities.slice(0, 8).map((c) => <a class="chip" href={`/location/${c.path}/`}>{c.name} <span>{c.n}</span></a>)}
         <a class="chip" href="/goroda/">Все города →</a>
@@ -93,6 +96,9 @@ const jsonLd = [
 .hero-search{display:flex;gap:10px;max-width:680px;margin:26px 0 18px}
 .hero-search .field{flex:1;min-width:0;padding:15px 18px;font-size:17px}
 .hero-cities .chip{background:#221d18;border-color:#3a332b;color:#f3ede4}
+.hero-svc{margin-bottom:14px}
+.hero-svc .chip{background:rgba(184,137,61,.12);border-color:#4a3b26;color:#e8d9bd}
+.hero-svc .chip:hover{border-color:var(--brass);background:rgba(184,137,61,.22)}
 .hero-cities .chip span{color:var(--brass2)}
 .hero-cities .chip:hover{border-color:var(--brass)}
 .cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:10px}
