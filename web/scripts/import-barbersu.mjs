@@ -153,7 +153,7 @@ try {
       {
         const [ex] = await sql`select id from barbershops where slug = ${slug}`;
         if (ex) {
-          slug = `${slug}-${sub}`;
+          slug = `${slug}-${sub || 'msk'}`;
           let i = 2;
           while (true) {
             const [ex2] = await sql`select id from barbershops where slug = ${slug}`;
